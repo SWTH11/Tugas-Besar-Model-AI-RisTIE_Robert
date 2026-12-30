@@ -1,48 +1,43 @@
-1. Persiapan Folder & Software
-Pastikan Python 3.11 sudah terpasang di laptop.
+# 🚦 Sistem Deteksi Pelanggaran Lalu Lintas (End-to-End AI Web Deployment)
 
-Buka folder proyek ristie-traffic-ai di VS Code.
+Proyek **Tugas Besar Training Ristie** — aplikasi web publik berbasis AI yang mendeteksi **penggunaan helm** dan **keberadaan plat nomor** pengendara sepeda motor secara *real-time* dari input **gambar maupun video**.
 
-Pastikan file ini ada sejajar di dalam satu folder:
+- **Link Website Publik:** (https://tugas-besar-model-ai-ristierobert-xd34nk6hdyskjfntabwzh4.streamlit.app/)
+- **Link Repository GitHub:** https://github.com/SWTH11/Tugas-Besar-Model-AI-RisTIE_Robert
 
-app.py (kode website Streamlit)
+---
+## 1. Arsitektur Sistem & Alur Jaringan
 
-best.pt (bobot model YOLOv8 hasil training)
+Aplikasi ini menggabungkan model **Computer Vision (YOLOv8 + EasyOCR)** dengan antarmuka web **Streamlit** yang di-deploy secara publik melalui **Streamlit Community Cloud**.
 
-requirements.txt (daftar library)
+[User Browser (Client)]
+        │
+        │  1. HTTP GET (membuka halaman web HTTPS)
+        ▼
+[Reverse Proxy Streamlit Cloud (TLS / HTTPS)]
+        │
+        │  2. Port Binding ke Server Streamlit (Port 8501)
+        ▼
+[Server Python — app.py (Streamlit)]
+        │
+        │  3. HTTP POST / WebSocket (User meng-upload Gambar/Video)
+        ▼
+[Pipeline AI Inferensi]
+   ├── Tahap 1: Preprocessing (PIL/OpenCV -> NumPy RGB Array)
+   ├── Tahap 2: Deteksi Objek (YOLOv8 Custom Model: best.pt)
+   ├── Tahap 3: OCR Plat Nomor (EasyOCR pada crop kotak plat / fallback)
+   └── Tahap 4: Logika Keputusan (PATUH / PELANGGAR)
+        │
+        │  4. HTTP Response / WebSocket Update
+        ▼
+[User Browser menampilkan Gambar/Video Beranotasi & Laporan Status]
 
-README.md (dokumentasi)
-
-2. Buat & Siapkan Virtual Environment (Cukup 1x di Awal)
-Buka Terminal di VS Code (Ctrl + ~), lalu jalankan perintah ini satu per satu:
-
-DOS
+Cara Menjalankan Secara Lokal:
+# 1. Buat virtual environment (Python 3.11)
 py -3.11 -m venv venv
-Tunggu beberapa detik sampai folder venv terbentuk.
 
-3. Install Semua Library (Cukup 1x di Awal)
-Salin dan jalankan perintah ini di Terminal VS Code:
-
-DOS
+# 2. Install seluruh library
 venv\Scripts\python.exe -m pip install -r requirements.txt
-(Atau kalau belum ada requirements.txt, pakai: venv\Scripts\python.exe -m pip install streamlit ultralytics easyocr opencv-python-headless pillow numpy torch torchvision.)
 
-4. Jalankan Website AI (Setiap Mau Membuka Aplikasi)
-Setiap kali kamu ingin menjalankan atau mendemokan webnya, cukup ketik 1 perintah ini di Terminal VS Code:
-
-DOS
+# 3. Jalankan web Streamlit
 venv\Scripts\python.exe -m streamlit run app.py
-Browser akan otomatis terbuka di alamat http://localhost:8501.
-
-Kalau browser tidak terbuka otomatis, cukup klik/buka alamat http://localhost:8501 di Chrome/Edge.
-
-Cara menghentikan server: Kembali ke Terminal VS Code, lalu tekan Ctrl + C.
-
-5. Cara Menggunakan Aplikasi di Browser
-Di sidebar kiri, atur Confidence Threshold (default 0.15 untuk model training cepat).
-
-Pilih tab 📷 Upload Gambar (JPG/PNG) atau 🎥 Upload Video (MP4/AVI/MOV).
-
-Klik tombol Analisis Gambar atau Analisis Video.
-
-Aplikasi akan menampilkan kotak deteksi AI, pembacaan plat nomor (OCR), serta status PATUH atau PELANGGAR.
