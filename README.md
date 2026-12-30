@@ -9,7 +9,7 @@ Proyek **Tugas Besar Training Ristie** — aplikasi web publik berbasis AI yang 
 ## 1. Arsitektur Sistem & Alur Jaringan
 
 Aplikasi ini menggabungkan model **Computer Vision (YOLOv8 + EasyOCR)** dengan antarmuka web **Streamlit** yang di-deploy secara publik melalui **Streamlit Community Cloud**.
-
+```text
 [User Browser (Client)]
         │
         │  1. HTTP GET (membuka halaman web HTTPS)
