@@ -15,15 +15,13 @@ st.set_page_config(
 
 @st.cache_resource
 def load_models():
-    yolo_model = YOLO("best.pt")  # Pastikan ini best.pt hasil training Roboflow
+    yolo_model = YOLO("best.pt")  # Bobot model hasil training Roboflow
     ocr_reader = easyocr.Reader(['en'], gpu=False)
     return yolo_model, ocr_reader
 
 def analyze_frame(img_array, model, reader, conf_threshold=0.15):
     """Menganalisis 1 frame gambar (RGB)."""
     results = model.predict(img_array, conf=conf_threshold, imgsz=320, verbose=False)[0]
-
-    # Langsung gunakan output plot() agar warna RGB tetap normal (tidak biru)
     annotated_img = results.plot()
 
     detected_classes = [model.names[int(box.cls[0])] for box in results.boxes]
@@ -89,11 +87,33 @@ tab_img, tab_vid = st.tabs(["📷 Upload Gambar", "🎥 Upload Video"])
 
 # ==================== TAB GAMBAR ====================
 with tab_img:
-    uploaded_file = st.file_uploader("Upload Gambar (JPG/PNG)", type=["jpg", "jpeg", "png"])
-    if uploaded_file is not None:
-        image = Image.open(uploaded_file).convert("RGB")
-        img_array = np.array(image)
+    use_dummy = st.checkbox("🧪 Gunakan Data Dummy (Untuk Pengujian Cepat)")
+    img_array = None
+    image = None
 
+    if use_dummy:
+        # Cek jika ada file gambar dummy asli di folder proyek
+        if os.path.exists("dummy_test.jpg"):
+            image = Image.open("dummy_test.jpg").convert("RGB")
+            img_array = np.array(image)
+        else:
+            # Otomatis buat gambar dummy sintetis (ilustrasi motor + plat nomor) jika file belum ada
+            dummy_canvas = np.full((360, 480, 3), 230, dtype=np.uint8)
+            cv2.rectangle(dummy_canvas, (150, 220), (330, 300), (20, 20, 20), -1)  # Area plat nomor
+            cv2.rectangle(dummy_canvas, (150, 220), (330, 300), (255, 255, 255), 3)
+            cv2.putText(dummy_canvas, "B 6964 UJO", (162, 272), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (255, 255, 255), 2)
+            cv2.circle(dummy_canvas, (240, 120), 45, (180, 120, 90), -1)  # Ilustrasi kepala tanpa helm
+            cv2.putText(dummy_canvas, "DATA DUMMY PENGUJIAN", (110, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 200), 2)
+            img_array = dummy_canvas
+            image = Image.fromarray(img_array)
+        st.info("Mode Data Dummy aktif. Langsung klik tombol **Analisis Gambar** di bawah untuk mengetes!")
+    else:
+        uploaded_file = st.file_uploader("Upload Gambar (JPG/PNG)", type=["jpg", "jpeg", "png"])
+        if uploaded_file is not None:
+            image = Image.open(uploaded_file).convert("RGB")
+            img_array = np.array(image)
+
+    if image is not None and img_array is not None:
         col1, col2 = st.columns(2)
         with col1:
             st.subheader("Gambar Asli")
