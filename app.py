@@ -16,12 +16,14 @@ st.set_page_config(
 @st.cache_resource
 def load_models():
     yolo_model = YOLO("best.pt")  # Bobot model hasil training Roboflow
-    ocr_reader = easyocr.Reader(['en'], gpu=False)
+    ocr_reader = easyocr.Reader(['en'], gpu=False)  # Mode CPU agar aman di cloud gratis
     return yolo_model, ocr_reader
 
 def analyze_frame(img_array, model, reader, conf_threshold=0.15):
     """Menganalisis 1 frame gambar (RGB)."""
     results = model.predict(img_array, conf=conf_threshold, imgsz=320, verbose=False)[0]
+
+    # Langsung gunakan output plot() agar warna RGB tetap normal (tidak biru)
     annotated_img = results.plot()
 
     detected_classes = [model.names[int(box.cls[0])] for box in results.boxes]
@@ -92,12 +94,12 @@ with tab_img:
     image = None
 
     if use_dummy:
-        # Cek jika ada file gambar dummy asli di folder proyek
+        # Cek jika ada file foto dummy asli di folder proyek / GitHub
         if os.path.exists("dummy_test.jpg"):
             image = Image.open("dummy_test.jpg").convert("RGB")
             img_array = np.array(image)
         else:
-            # Otomatis buat gambar dummy sintetis (ilustrasi motor + plat nomor) jika file belum ada
+            # Otomatis buat gambar dummy ilustrasi jika dummy_test.jpg belum di-upload
             dummy_canvas = np.full((360, 480, 3), 230, dtype=np.uint8)
             cv2.rectangle(dummy_canvas, (150, 220), (330, 300), (20, 20, 20), -1)  # Area plat nomor
             cv2.rectangle(dummy_canvas, (150, 220), (330, 300), (255, 255, 255), 3)
